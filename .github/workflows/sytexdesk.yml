@@ -1,0 +1,14 @@
+name: SytexDesk (Windows x86_64 + macOS arm64)
+
+# Build manual. Gera o .exe portátil do Windows e o .dmg do macOS como artefatos da execução;
+# não publica release no GitHub e não usa segredo (sem assinatura de código).
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    with:
+      upload-artifact: true
+      upload-tag: "sytexdesk"
+      publish-update-metadata: false
