@@ -11,6 +11,8 @@ BUNDLE_ID="br.com.sytex.sytexdesk"
 # Servidor próprio (hbbs/hbbr). A chave é a PÚBLICA do servidor, não é segredo.
 SERVIDOR="54.20.80.45"
 CHAVE_PUBLICA="r+GP59fE5UXypmLlV+wikJ4UatOuzNnoX9yTqybtua8="
+# Servidor de contas próprio (lejianwen/rustdesk-api atrás do túnel): login, catálogo, lista de máquinas.
+API_SERVER="https://desk.sytex.com.br"
 
 ICONES=.github/sytex/icones
 
@@ -26,6 +28,12 @@ CFG=libs/hbb_common/src/config.rs
 trocar "$CFG" 'RENDEZVOUS_SERVERS: &\[&str\] = &\["rs-ny\.rustdesk\.com"\]' "RENDEZVOUS_SERVERS: &[&str] = &[\"$SERVIDOR\"]"
 trocar "$CFG" 'RS_PUB_KEY: &str = "OeVuKk5nlHiXp\+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="' "RS_PUB_KEY: &str = \"$CHAVE_PUBLICA\""
 trocar "$CFG" 'APP_NAME: RwLock<String> = RwLock::new\("RustDesk"\.to_owned\(\)\)' "APP_NAME: RwLock<String> = RwLock::new(\"$APP_NAME\".to_owned())"
+
+# --- Contas e versão: nada fala com os servidores da RustDesk ---
+# Sem api-server configurado e com servidor embutido o cliente cairia em http://<servidor>:21114, que não é público.
+trocar src/common.rs '"https://admin\.rustdesk\.com"\.to_owned\(\)' "\"$API_SERVER\".to_owned()"
+# A checagem de versão já não roda em cliente com outro nome (is_custom_client); a URL troca por garantia.
+trocar libs/hbb_common/src/lib.rs '"https://api\.rustdesk\.com/version/latest"' "\"$API_SERVER/version/latest\""
 
 # --- Ícones ---
 for f in icon.png mac-icon.png 32x32.png 64x64.png 128x128.png 128x128@2x.png icon.ico tray-icon.ico \
@@ -57,4 +65,4 @@ trocar flutter/macos/Runner/Info.plist '<string>rustdesk</string>' "<string>$(ec
 # build.py copia o binário "service" para dentro do .app pelo nome fixo.
 trocar build.py 'Release/RustDesk\.app/Contents/MacOS/' "Release/$APP_NAME.app/Contents/MacOS/"
 
-echo "Marca $APP_NAME aplicada (servidor $SERVIDOR)."
+echo "Marca $APP_NAME aplicada (servidor $SERVIDOR, contas $API_SERVER)."
