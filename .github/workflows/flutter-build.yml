@@ -1136,7 +1136,10 @@ jobs:
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
           APP=./flutter/build/macos/Build/Products/Release/SytexDesk.app
           # Sem certificado: assinatura ad-hoc (-) refaz o selo do bundle, que o build.py quebra ao copiar o "service".
-          bash ./.github/scripts/sign-macos-app.sh "$APP" - ./flutter/macos/Runner/Release.entitlements
+          # Sem --options runtime: hardened runtime com ad-hoc liga a validação de biblioteca e o dyld recusa o
+          # FlutterMacOS ("different Team IDs"); o app nem abre. Com certificado real, voltar ao sign-macos-app.sh.
+          codesign --force --deep --sign - --entitlements ./flutter/macos/Runner/Release.entitlements "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
           create-dmg --volname "SytexDesk" --icon "SytexDesk.app" 200 190 --hide-extension "SytexDesk.app" --window-size 800 400 --app-drop-link 600 185 SytexDesk-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg "$APP"
 
       - name: Upload unsigned macOS app
